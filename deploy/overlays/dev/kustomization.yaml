@@ -4,8 +4,9 @@ kind: Kustomization
 namespace: dev
 
 resources:
-  - ../../base
+- ../../base
 
 images:
-  - name: api
-    newTag: initial
+- name: api
+  newName: ghcr.io/skyt0s/tp_devops
+  newTag: 83f3bd6a
