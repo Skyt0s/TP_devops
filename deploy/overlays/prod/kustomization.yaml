@@ -8,7 +8,8 @@ resources:
 
 images:
   - name: api
-    newTag: initial
+    newName: ghcr.io/skyt0s/tp_devops
+    newTag: 83f3bd6a
 
 replicas:
   - name: api
