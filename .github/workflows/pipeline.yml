@@ -3,12 +3,12 @@ name: pipeline
 on:
   push:
     branches: [main]
-    paths: ["app/**"]              # seulement quand l'application change
+    paths: ["app/**", ".github/workflows/**"]              # seulement quand l'application change
 permissions:
   contents: write                  # pousser le commit du tag
   packages: write                  # pousser l'image dans ghcr.io
 jobs:
-  construire-et-deployer:
+  construire:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +22,34 @@ jobs:
         run: |
           docker build --build-arg VERSION=$TAG -t $IMAGE:$TAG app
           docker push $IMAGE:$TAG
+  scanner:
+    needs: construire-et-deployer
+    runs-on: ubuntu-latest
+    steps
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scanner l'image
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: ${{ needs.construire-et-deployer.outputs.image }}:${{ needs.construire-et-deployer.outputs.tag }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+  deployer:
+    needs: [construire-et-deployer, scanner]
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ${{ needs.construire-et-deployer.outputs.image }}
+      TAG: ${{ needs.construire-et-deployer.outputs.tag }}
+    steps
+      - uses: actions/checkout@v4
+
+      - name: Installer Kustomize
+        uses: imranismail/setup-kustomize@v2
       - name: Écrire le nouveau tag dans git
         run: |
           cd deploy/overlays/dev
