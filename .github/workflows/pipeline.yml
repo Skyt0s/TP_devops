@@ -40,7 +40,7 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
   deployer:
-    needs: [construire-et-deployer, scanner]
+    needs: [construire, scanner]
     runs-on: ubuntu-latest
     env:
       IMAGE: ${{ needs.construire-et-deployer.outputs.image }}
