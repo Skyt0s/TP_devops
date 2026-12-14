@@ -9,5 +9,6 @@ spec:
     app: api
   ports:
     - port: 80
+      name: http
       targetPort: http
       protocol: TCP
