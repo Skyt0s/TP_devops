@@ -45,7 +45,7 @@ jobs:
     env:
       IMAGE: ${{ needs.construire-et-deployer.outputs.image }}
       TAG: ${{ needs.construire-et-deployer.outputs.tag }}
-    steps
+    steps:
       - uses: actions/checkout@v4
 
       - name: Installer Kustomize
