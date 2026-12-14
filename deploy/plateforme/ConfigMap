@@ -1,3 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana_dashboard
+  labels:
+    grafana_dashboard: "1"
+data:
+  api-red.json: |
 {
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
